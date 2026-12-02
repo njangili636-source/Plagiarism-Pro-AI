@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Plagiarism Pro AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --bg: #f4f6fa;
+            --page: linear-gradient(160deg, #cfe0ff 0%, #e4d6fb 50%, #ffe3cc 100%);
+            --surface: #fff;
+            --ink: #14213d;
+            --muted: #5b6478;
+            --line: #d9deea;
+            --mark: #ffe066;
+            --flag: #c62839;
+            --ok: #1f7a4d;
+            --accent: #2b4acb;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+        
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+        
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --page: linear-gradient(160deg, #0f1a3a 0%, #231a46 55%, #2e1d2a 100%);
+                --bg: #0f1420;
+                --surface: #171d2c;
+                --ink: #e8ecf6;
+                --muted: #9aa4bb;
+                --line: #2a3350;
+                --mark: #7a6510;
+                --flag: #ff6b7a;
+                --ok: #55d79a;
+                --accent: #8aa2ff;
+                color-scheme: dark
+            }
+        }
+        
+        :root[data-theme="dark"] {
+            --page: linear-gradient(160deg, #0f1a3a 0%, #231a46 55%, #2e1d2a 100%);
+            --bg: #0f1420;
+            --surface: #171d2c;
+            --ink: #e8ecf6;
+            --muted: #9aa4bb;
+            --line: #2a3350;
+            --mark: #7a6510;
+            --flag: #ff6b7a;
+            --ok: #55d79a;
+            --accent: #8aa2ff;
+            color-scheme: dark
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        html {
+            min-height: 100%;
+            background: var(--page) fixed, var(--bg)
+        }
+        
+        body {
+            margin: 0;
+            background: transparent;
+            min-height: 100vh;
+            color: var(--ink);
+            font: 16px/1.6 "IBM Plex Sans", system-ui, sans-serif
+        }
+        
+        main {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 28px 18px 60px
+        }
+        
+        h1 {
+            font: 700 clamp(30px, 6vw, 46px)/1.1 "Source Serif 4", Georgia, serif;
+            margin: 0 0 6px;
+            letter-spacing: -.01em
+        }
+        
+        .sub {
+            color: var(--muted);
+            margin: 0 0 24px;
+            max-width: 60ch
+        }
+        
+        .grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: 1fr 1fr
+        }
+        
+        @media(max-width:760px) {
+            .grid {
+                grid-template-columns: 1fr
+            }
+        }
+        
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px
+        }
+        
+        label {
+            font-weight: 600;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 6px
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 210px;
+            resize: vertical;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px;
+            font: 15px/1.55 "IBM Plex Sans", sans-serif;
+            background: var(--bg);
+            color: var(--ink)
+        }
+        
+        textarea:focus,
+        button:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px
+        }
+        
+        button {
+            font: 600 15px "IBM Plex Sans", sans-serif;
+            background: var(--accent);
+            color: #fff;
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 20px;
+            cursor: pointer;
+            margin-top: 14px
+        }
+        
+        :root[data-theme="dark"] button {
+            color: #0f1420
+        }
+        
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) button {
+                color: #0f1420
+            }
+        }
+        
+        button.ghost {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--line);
+            margin-left: 8px
+        }
+        
+        .score {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 26px 0 16px
+        }
+        
+        .meter {
+            flex: 1 1 280px
+        }
+        
+        .big {
+            font: 700 64px/1 "Source Serif 4", Georgia, serif
+        }
+        
+        .bar {
+            height: 10px;
+            border-radius: 5px;
+            background: var(--line);
+            overflow: hidden;
+            margin: 10px 0 6px
+        }
+        
+        .bar i {
+            display: block;
+            height: 100%;
+            transition: width .5s
+        }
+        
+        .small {
+            color: var(--muted);
+            font-size: 14px
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            display: block;
+            overflow-x: auto
+        }
+        
+        th,
+        td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap
+        }
+        
+        mark {
+            background: var(--mark);
+            color: inherit;
+            padding: 1px 3px;
+            border-radius: 3px
+        }
+        
+        .doc {
+            font: 17px/1.85 "Source Serif 4", Georgia, serif
+        }
+        
+        .pair {
+            border-left: 3px solid var(--flag);
+            padding: 4px 12px;
+            margin: 10px 0
+        }
+        
+        h2 {
+            font: 600 22px "Source Serif 4", Georgia, serif;
+            margin: 28px 0 10px
+        }
+        
+        .note {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 24px
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Plagiarism Pro AI</h1>
+        <p class="sub">Paste a text and see which sentences match your reference sources, plus how machine-written the style looks. Everything runs in your browser.</p>
+        <div class="grid">
+            <div class="panel"><label for="q">Text to check</label>
+                <textarea id="q">Photosynthesis is the process by which green plants convert light energy into chemical energy. It takes place in the chloroplasts, where chlorophyll absorbs sunlight. Last summer I grew tomatoes on my balcony and they needed far more water than I expected. Machine learning enables computers to learn from data without being explicitly programmed. My neighbour thinks the whole thing is magic, but honestly I just got lucky with the weather.</textarea></div>
+            <div class="panel"><label for="r">Your reference sources (optional, separate with a blank line)</label>
+                <textarea id="r" placeholder="Paste extra source text here. Built-in sources on photosynthesis, machine learning and the water cycle are always included."></textarea></div>
+        </div>
+        <button id="go">Check text</button><button class="ghost" id="clr">Clear</button>
+        <div id="out" hidden>
+            <div class="score">
+                <div class="panel meter">
+                    <div class="small">Similarity to sources</div>
+                    <div class="big" id="sim">0%</div>
+                    <div class="bar"><i id="simb"></i></div>
+                    <div class="small" id="simt"></div>
+                </div>
+                <div class="panel meter">
+                    <div class="small">AI-writing signal</div>
+                    <div class="big" id="ai">0%</div>
+                    <div class="bar"><i id="aib"></i></div>
+                    <div class="small" id="ait"></div>
+                </div>
+            </div>
+            <h2>Your text, with matches marked</h2>
+            <div class="panel doc" id="hl"></div>
+            <h2>Source breakdown</h2>
+            <div class="panel">
+                <table id="tb"></table>
+            </div>
+            <h2>Matched sentences</h2>
+            <div id="pairs"></div>
+        </div>
+        <p class="note">The AI signal is a style heuristic, not proof of authorship. Similarity only covers the sources listed here, not the live web.</p>
+    </main>
+    <script>
+        const BUILTIN = {
+            "photosynthesis": "Photosynthesis is the process by which green plants convert light energy into chemical energy. It takes place in the chloroplasts, where chlorophyll absorbs sunlight. Carbon dioxide and water are converted into glucose and oxygen. This process is essential for life on Earth because it provides oxygen and forms the base of most food chains.",
+            "machine_learning": "Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. Supervised learning uses labeled data to train models. Unsupervised learning finds hidden patterns in unlabeled data. Reinforcement learning trains agents through rewards and penalties.",
+            "water_cycle": "The water cycle describes how water evaporates from the surface of the earth, rises into the atmosphere, cools and condenses into clouds, and falls again as precipitation. Water that reaches the ground flows into rivers, lakes and oceans or soaks into the soil."
+        };
+        const $ = id => document.getElementById(id);
+        const tok = t => t.toLowerCase().match(/[a-z0-9']+/g) || [];
+        const sents = t => t.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/).filter(s => s.split(" ").length >= 4);
+        const sh = (a, n) => {
+            const s = new Set();
+            for (let i = 0; i <= a.length - n; i++) s.add(a.slice(i, i + n).join(" "));
+            return s
+        };
+
+        function contain(q, d, n = 5) {
+            const A = sh(q, n),
+                B = sh(d, n);
+            if (!A.size) return 0;
+            let c = 0;
+            A.forEach(x => {
+                if (B.has(x)) c++
+            });
+            return c / A.size
+        }
+
+        function cosine(q, docs) {
+            const all = [q, ...docs].map(tok),
+                N = all.length,
+                df = {};
+            all.forEach(t => new Set(t).forEach(w => df[w] = (df[w] || 0) + 1));
+            const vec = t => {
+                const f = {};
+                t.forEach(w => f[w] = (f[w] || 0) + 1);
+                const v = {};
+                for (const w in f) v[w] = (1 + Math.log(f[w])) * Math.log((N + 1) / (df[w] + 1) + 1);
+                return v
+            };
+            const vq = vec(all[0]),
+                nq = Math.sqrt(Object.values(vq).reduce((a, b) => a + b * b, 0));
+            return all.slice(1).map(t => {
+                const v = vec(t);
+                let d = 0;
+                for (const w in vq)
+                    if (v[w]) d += vq[w] * v[w];
+                const n = Math.sqrt(Object.values(v).reduce((a, b) => a + b * b, 0));
+                return nq && n ? d / (nq * n) : 0
+            })
+        }
+
+        function bg(s) {
+            s = s.toLowerCase();
+            const m = new Map();
+            for (let i = 0; i < s.length - 1; i++) {
+                const g = s.slice(i, i + 2);
+                m.set(g, (m.get(g) || 0) + 1)
+            }
+            return m
+        }
+
+        function dice(a, b) {
+            const A = bg(a),
+                B = bg(b);
+            let o = 0,
+                t = 0;
+            A.forEach(v => t += v);
+            B.forEach(v => t += v);
+            A.forEach((v, k) => {
+                if (B.has(k)) o += Math.min(v, B.get(k))
+            });
+            return t ? 2 * o / t : 0
+        }
+
+        function matches(q, d) {
+            const out = [],
+                ds = sents(d);
+            sents(q).forEach(s => {
+                let best = 0,
+                    bs = "";
+                ds.forEach(x => {
+                    const r = dice(s, x);
+                    if (r > best) {
+                        best = r;
+                        bs = x
+                    }
+                });
+                if (best >= 0.8) out.push([s, bs, best])
+            });
+            return out
+        }
+        const TR = ["moreover", "furthermore", "additionally", "consequently", "therefore", "overall", "in conclusion", "notably", "importantly", "ultimately", "delve", "crucial", "pivotal", "landscape", "leverage", "robust", "seamless", "comprehensive"];
+
+        function aiScore(text) {
+            const S = sents(text),
+                T = tok(text);
+            if (T.length < 40 || S.length < 3) return null;
+            const L = S.map(s => tok(s).length),
+                m = L.reduce((a, b) => a + b) / L.length,
+                sd = Math.sqrt(L.reduce((a, b) => a + (b - m) ** 2, 0) / L.length);
+            const burst = sd / m,
+                ttr = new Set(T).size / T.length,
+                tri = [];
+            for (let i = 0; i < T.length - 2; i++) tri.push(T.slice(i, i + 3).join(" "));
+            const rep = 1 - new Set(tri).size / tri.length,
+                low = text.toLowerCase(),
+                tr = TR.reduce((a, w) => a + (low.split(w).length - 1), 0) / S.length,
+                con = (low.match(/\b\w+'(s|t|re|ve|ll|d|m)\b/g) || []).length / T.length;
+            const z = -1 + 3 * (.55 - burst) + 2.5 * (.6 - ttr) + 4 * rep + 1.2 * tr - 12 * con + .04 * (m - 18);
+            return Math.round(1000 / (1 + Math.exp(-z))) / 10
+        }
+        const esc = s => s.replace(/[&<>]/g, c => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;"
+        }[c]));
+
+        function run() {
+            const q = $("q").value.trim();
+            if (q.split(/\s+/).length < 15) {
+                alert("Please enter at least 15 words.");
+                return
+            }
+            const src = {...BUILTIN
+            };
+            $("r").value.split(/\n\s*\n/).filter(x => x.trim()).forEach((x, i) => src["your_source_" + (i + 1)] = x);
+            const names = Object.keys(src),
+                texts = names.map(n => src[n]),
+                qt = tok(q),
+                qs = sents(q),
+                cos = cosine(q, texts),
+                matched = new Set();
+            const rows = names.map((n, i) => {
+                const c = contain(qt, tok(texts[i])),
+                    m = matches(q, texts[i]);
+                m.forEach(x => matched.add(x[0]));
+                const f = qs.length ? m.length / qs.length : 0;
+                return {
+                    n,
+                    score: 100 * (.45 * c + .25 * cos[i] + .3 * f),
+                    c: 100 * c,
+                    cs: 100 * cos[i],
+                    m
+                }
+            }).sort((a, b) => b.score - a.score);
+            const sim = Math.round(Math.max(qs.length ? 100 * matched.size / qs.length : 0, rows[0].score));
+            $("out").hidden = false;
+            $("sim").textContent = sim + "%";
+            const col = v => v >= 50 ? "var(--flag)" : v >= 25 ? "#d98a00" : "var(--ok)";
+            $("simb").style.width = sim + "%";
+            $("simb").style.background = col(sim);
+            $("simt").textContent = matched.size + " of " + qs.length + " sentences match a source";
+            const a = aiScore(q);
+            $("ai").textContent = a == null ? "n/a" : a + "%";
+            $("aib").style.width = (a || 0) + "%";
+            $("aib").style.background = col(a || 0);
+            $("ait").textContent = a == null ? "Need 40+ words and 3+ sentences" : a >= 70 ? "Likely AI-generated" : a >= 40 ? "Mixed / uncertain" : "Likely human-written";
+            $("hl").innerHTML = qs.map(s => matched.has(s) ? "<mark>" + esc(s) + "</mark>" : esc(s)).join(" ");
+            $("tb").innerHTML = "<tr><th>Source</th><th>Score</th><th>N-gram overlap</th><th>Cosine</th><th>Matched</th></tr>" + rows.map(r => `<tr><td>${esc(r.n)}</td><td>${r.score.toFixed(1)}%</td><td>${r.c.toFixed(1)}%</td><td>${r.cs.toFixed(1)}%</td><td>${r.m.length}</td></tr>`).join("");
+            $("pairs").innerHTML = rows.filter(r => r.m.length).map(r => r.m.map(x => `<div class="pair panel"><b>Yours:</b> ${esc(x[0])}<br><b>${esc(r.n)}:</b> ${esc(x[1])}<br><span class="small">similarity ${Math.round(x[2]*100)}%</span></div>`).join("")).join("") || '<p class="small">No sentence-level matches found.</p>';
+        }
+        $("go").onclick = run;
+        $("clr").onclick = () => {
+            $("q").value = "";
+            $("r").value = "";
+            $("out").hidden = true
+        };
+        run();
+    </script>
+</body>
+
+</html>

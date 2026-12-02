@@ -1,0 +1,1 @@
+Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. Supervised learning uses labeled data to train models. Unsupervised learning finds hidden patterns in unlabeled data. Reinforcement learning trains agents through rewards and penalties.
